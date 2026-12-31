@@ -15,7 +15,9 @@ concurrency:
 
 jobs:
   update:
-    runs-on: ubuntu-24.04
+    # www.gov.pl does not accept connections from GitHub-hosted runners. Keep this workflow free of
+    # pull_request triggers: the repository is public and the runner is a private machine.
+    runs-on: [self-hosted, linux, x64]
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -41,7 +43,7 @@ jobs:
           python scripts/update.py --offline
           python scripts/check_generated_tree.py --against-index
       - name: Build pull request summary
-        run: python scripts/change_summary.py > /tmp/update-pr-body.md
+        run: python scripts/change_summary.py > "$RUNNER_TEMP/update-pr-body.md"
       - name: Create or update one reviewed data pull request
         uses: peter-evans/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1 # v8.1.1
         with:
@@ -50,7 +52,7 @@ jobs:
           delete-branch: true
           commit-message: Update verified official Treasury Bond data
           title: Update verified official Treasury Bond data
-          body-path: /tmp/update-pr-body.md
+          body-path: ${{ runner.temp }}/update-pr-body.md
           labels: data-update
           add-paths: |
             data

@@ -103,6 +103,14 @@ class SupplyChainTests(unittest.TestCase):
         ]
         self.assertEqual([], failures, "Runner images must be pinned to an explicit version")
 
+    def test_self_hosted_runner_never_executes_pull_request_code(self) -> None:
+        failures = []
+        for workflow in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
+            text = workflow.read_text(encoding="utf-8")
+            if "self-hosted" in text and re.search(r"^\s+pull_request(_target)?:", text, re.M):
+                failures.append(workflow.name)
+        self.assertEqual([], failures, "Public pull requests must not reach the private runner")
+
     def test_network_sensitive_jobs_have_timeouts(self) -> None:
         for workflow_name in ("pages.yml", "update-data.yml"):
             text = (ROOT / ".github" / "workflows" / workflow_name).read_text(
