@@ -6,6 +6,18 @@
 
 The repository trust boundary is the reviewed PR base plus the candidate tree. It does not attempt to self-protect against an administrator who can rewrite data, validation code, workflows and Git history together.
 
+## Runners
+
+`validate.yml` and `pages.yml` run on an explicitly pinned GitHub-hosted image (`ubuntu-24.04`), not `ubuntu-latest`. The exact Python patch release is only available for specific images. When upgrading the image, confirm that `python-version` exists for it in the `actions/python-versions` manifest and change both together.
+
+`update-data.yml` runs on a self-hosted runner labelled `self-hosted, linux, x64`, because `www.gov.pl` does not accept connections from GitHub-hosted runners. The runner must be registered for this repository; a runner registered for another personal repository is not shared.
+
+This repository is public, so the private machine must never execute pull-request code:
+
+- workflows using the self-hosted runner must not have a `pull_request` trigger (covered by tests);
+- in Settings → Actions → General, require approval for all external contributors, because a fork can propose its own workflow file;
+- never approve a fork workflow run before reading its changes under `.github/`.
+
 ## Automated updater
 
 `.github/workflows/update-data.yml` acquires official data and opens or updates `bot/update-data`.
