@@ -6,6 +6,10 @@
 
 The repository trust boundary is the reviewed PR base plus the candidate tree. It does not attempt to self-protect against an administrator who can rewrite data, validation code, workflows and Git history together.
 
+## Runner image
+
+Workflows run on an explicitly pinned GitHub-hosted image (`ubuntu-24.04`), not `ubuntu-latest`. The exact Python patch release is only available for specific images. When upgrading the image, confirm that `python-version` exists for it in the `actions/python-versions` manifest and change both together.
+
 ## Automated updater
 
 `.github/workflows/update-data.yml` acquires official data and opens or updates `bot/update-data`.

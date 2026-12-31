@@ -93,6 +93,16 @@ class SupplyChainTests(unittest.TestCase):
                     failures.append(f"{workflow.name}: {action}@{ref}")
         self.assertEqual([], failures, "External actions must use immutable commit SHAs")
 
+    def test_workflows_pin_runner_image(self) -> None:
+        # The exact Python patch release is only built for specific Ubuntu images, so a moving
+        # "-latest" label can break every workflow without any change in this repository.
+        failures = [
+            workflow.name
+            for workflow in sorted((ROOT / ".github" / "workflows").glob("*.yml"))
+            if re.search(r"runs-on:.*-latest\b", workflow.read_text(encoding="utf-8"))
+        ]
+        self.assertEqual([], failures, "Runner images must be pinned to an explicit version")
+
     def test_network_sensitive_jobs_have_timeouts(self) -> None:
         for workflow_name in ("pages.yml", "update-data.yml"):
             text = (ROOT / ".github" / "workflows" / workflow_name).read_text(
